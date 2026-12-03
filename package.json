@@ -1,16 +1,9 @@
 {
   "name": "social-analytics-mcp",
-  "version": "3.0.0",
-  "description": "MCP server for Instagram and Facebook analytics via the Graph API",
+  "version": "4.0.0",
+  "description": "MCP server for Meta organic (Instagram, Facebook Pages) and paid (Marketing API) analytics via the Graph API",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "type": "module",
-  "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
-  },
   "bin": {
     "social-analytics-mcp": "./dist/index.js"
   },
@@ -21,7 +14,7 @@
     "CHANGELOG.md"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "build": "tsc",
@@ -29,7 +22,12 @@
     "watch": "tsc --watch",
     "start": "node dist/index.js",
     "dev": "tsc && node dist/index.js",
-    "prepublishOnly": "npm run clean && npm run build"
+    "prepublishOnly": "npm run clean && npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test:watch": "vitest",
+    "mock": "tsx scripts/mock.ts",
+    "smoke": "tsx scripts/smoke-live.ts"
   },
   "keywords": [
     "mcp",
@@ -37,6 +35,8 @@
     "facebook",
     "analytics",
     "insights",
+    "ads",
+    "marketing-api",
     "social-media",
     "graph-api",
     "model-context-protocol",
@@ -54,12 +54,15 @@
     "url": ""
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.20.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "axios": "^1.7.2",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "typescript": "^5.3.3"
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.3.3",
+    "vitest": "^5.1.2"
   }
 }

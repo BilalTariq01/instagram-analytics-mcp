@@ -34,45 +34,50 @@ Thanks for your interest in contributing to Social Analytics MCP Server!
 
 ```
 src/
-├── index.ts              # Server entry point and exports
-├── tools.ts              # MCP tool definitions
-├── handlers.ts           # Tool execution routing
-├── prompts.ts            # Pre-built analysis prompts
-├── utils/
-│   ├── retry.ts          # Shared retry with exponential backoff
-│   ├── errors.ts         # Unified error types
-│   └── logger.ts         # Structured stderr logger
-└── platforms/
-    ├── instagram/
-    │   ├── client.ts     # Instagram Graph API client
-    │   └── types.ts      # Instagram type definitions
-    └── facebook/
-        ├── client.ts     # Facebook Graph API client
-        └── types.ts      # Facebook type definitions
+├── index.ts          # stdio entry point (loads .env, builds the server)
+├── server.ts         # createServer(): registers toolsets and prompts
+├── config.ts         # env parsing, toolsets, token precedence
+├── prompts.ts        # pre-built analysis prompts
+├── catalog/          # metric catalog (status, periods, breakdowns) and validation
+├── core/             # graph client, pagination, dates/chunking, errors, rate limits, tokens
+└── tools/            # meta.ts, instagram.ts, facebook.ts, ads.ts, summary.ts
+test/
+├── unit/             # catalog, dates, errors, config, paging...
+├── e2e/              # real server over in-memory transport against the mock
+├── helpers/          # startHarness
+└── mock-graph/       # node:http mock Graph API and fixtures
+scripts/
+├── mock.ts           # npm run mock
+└── smoke-live.ts     # npm run smoke (live, read-only)
 ```
+
+## Testing
+
+```bash
+npm test             # vitest: unit and e2e against the mock Graph API
+npm run typecheck    # tsc over src, test and scripts
+npm run build        # tsc, must finish with 0 errors
+npm run mock         # mock Graph API on http://localhost:8787
+npm run smoke        # live read-only smoke test (needs a real token in .env)
+```
+
+Tests never call Meta. Run the smoke script only with your own token.
 
 ## Code Style
 
 - TypeScript strict mode is enabled
 - Use ESM imports (`.js` extensions in import paths)
-- MCP servers must not write to stdout — use `logger` (writes to stderr)
-- Error classes should extend `SocialAnalyticsError` or platform-specific errors
-- All API requests should use the shared `requestWithRetry` utility
+- MCP servers must not write to stdout; use `logger` (writes to stderr)
+- Every tool is read-only and registered with `annotations: READ_ONLY`
+- Tool handlers are wrapped in `tool(ctx, ...)` and return `ok(...)`; errors become `MetaApiError` and pass through `redact()`
+- Never put a token or `META_APP_SECRET` in output, logs or errors
 
 ## Adding a New Tool
 
-1. Define the tool schema in `src/tools.ts`
-2. Add a handler case in `src/handlers.ts`
-3. Implement the client method in the appropriate platform client
-4. Add any new types to the platform's `types.ts`
-
-## Adding a New Platform
-
-1. Create `src/platforms/<platform>/client.ts` and `types.ts`
-2. Add tool definitions with `<platform>_` prefix in `src/tools.ts`
-3. Add a handler function in `src/handlers.ts`
-4. Initialize the client in `src/index.ts`
-5. Add routing in the `CallToolRequestSchema` handler
+1. Register it in the right file under `src/tools/` with `server.registerTool` and a zod `inputSchema`
+2. Validate metrics with the catalog (`src/catalog/`); add new metrics there
+3. Add an e2e test in `test/e2e/` and any mock route it needs in `test/mock-graph/fixtures.ts`
+4. Document it in `README.md` and `CHANGELOG.md`
 
 ## Pull Request Process
 

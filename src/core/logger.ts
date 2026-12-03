@@ -3,7 +3,8 @@
  * MCP servers must not write to stdout (reserved for protocol messages)
  */
 
-const DEBUG_ENABLED = process.env.DEBUG?.includes('social-analytics-mcp') ?? false;
+// Read per call: index.ts loads .env after this module is imported.
+const debugEnabled = (): boolean => process.env.DEBUG?.includes('social-analytics-mcp') ?? false;
 
 function timestamp(): string {
   return new Date().toISOString();
@@ -33,7 +34,7 @@ export const logger = {
   },
 
   debug(message: string, data?: Record<string, unknown>): void {
-    if (!DEBUG_ENABLED) return;
+    if (!debugEnabled()) return;
     const entry = data
       ? `[${timestamp()}] DEBUG: ${message} ${JSON.stringify(data)}`
       : `[${timestamp()}] DEBUG: ${message}`;
